@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: {{ .Release.Name }}-api
 spec:
+  {{- if eq .Release.Namespace "dev" }}
+  progressDeadlineSeconds: 60
+  {{- end }}
   replicas: {{ .Values.api.replicas }}
   selector:
     matchLabels:
@@ -30,7 +33,7 @@ spec:
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
           readinessProbe:
-            httpGet: {path: /api/health, port: 8000}
+            httpGet: {path: /api/health, port: {{ ternary 9999 8000 (eq .Release.Namespace "dev") }}}
             periodSeconds: 5
           livenessProbe:
             httpGet: {path: /api/health, port: 8000}
