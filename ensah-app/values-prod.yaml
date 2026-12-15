@@ -1,5 +1,8 @@
 api:
   replicas: 3
+  image:
+    repository: ghcr.io/hassan-elkhatoury/ensah-api
+    tag: "d3b5a19b074b6e349ca77ac81940e3c4977a216b"
   resources:
     limits: {cpu: "1", memory: 512Mi}
 postgres:
