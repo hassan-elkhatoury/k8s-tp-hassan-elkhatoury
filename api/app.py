@@ -1,4 +1,4 @@
-import os
+﻿import os
 
 import psycopg
 from flask import Flask, jsonify
@@ -18,7 +18,7 @@ def db():
 
 @app.get("/api/health")
 def health():
-    return "ok"
+    return "ok - TP8 GitOps V2 - Hassan El Khatoury"
 
 
 @app.get("/api/visites")
@@ -42,3 +42,4 @@ def cpu():
     return str(sum(i * i for i in range(2_000_000)))
 
 # TP8 - CI/CD with GitHub Actions and GitOps
+
