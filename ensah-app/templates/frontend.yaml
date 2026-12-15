@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-web-config
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>TP 6 Kubernetes</title>
+      <style>
+        body { margin: 4rem auto; padding: 0 1.25rem; max-width: 36rem; font: 1rem/1.5 system-ui, sans-serif; }
+        button { padding: .6rem .9rem; font: inherit; cursor: pointer; }
+        output { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 1rem; }
+      </style>
+    </head>
+    <body>
+      <main>
+        <h1>Compteur de visites</h1>
+        <button type="button">Enregistrer une visite</button>
+        <output aria-live="polite"></output>
+      </main>
+      <script>
+        const button = document.querySelector('button');
+        const output = document.querySelector('output');
+
+        async function enregistrerVisite() {
+          button.disabled = true;
+          try {
+            const response = await fetch('/api/visites');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const { pod, visites, version } = await response.json();
+            const details = ['Visites : ' + visites, 'Pod API : ' + pod];
+            if (version) details.push('Version : ' + version);
+            output.textContent = details.join('\n');
+          } catch (error) {
+            output.textContent = 'Visite non enregistrée (' + error.message + ').';
+          } finally {
+            button.disabled = false;
+          }
+        }
+
+        button.addEventListener('click', enregistrerVisite);
+        enregistrerVisite();
+      </script>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-frontend
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-frontend
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: page-web
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        - name: page-web
+          configMap:
+            name: {{ .Release.Name }}-web-config
+            items:
+              - key: index.html
+                path: index.html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-frontend
+spec:
+  selector:
+    app: {{ .Release.Name }}-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+

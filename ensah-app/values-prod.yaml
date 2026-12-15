@@ -1,0 +1,6 @@
+api:
+  replicas: 3
+  resources:
+    limits: {cpu: "1", memory: 512Mi}
+postgres:
+  storage: 5Gi
