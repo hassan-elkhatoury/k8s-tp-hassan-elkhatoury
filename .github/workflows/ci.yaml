@@ -47,9 +47,20 @@ jobs:
 
       - name: Mise a jour du tag Helm
         run: |
+          git fetch origin main
+          if [ "$(git rev-parse HEAD:api)" != "$(git rev-parse origin/main:api)" ]; then
+            echo "A newer API version exists. Skipping outdated build."
+            exit 0
+          fi
+          git checkout --detach origin/main
           yq -i '.api.image.tag = strenv(GITHUB_SHA)' ensah-app/values-dev.yaml
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
           git add ensah-app/values-dev.yaml
+          if git diff --cached --quiet; then
+            echo "Helm tag already updated."
+            exit 0
+          fi
           git commit -m "ci: api ${GITHUB_SHA::7}"
-          git push
+          git push origin HEAD:main
+

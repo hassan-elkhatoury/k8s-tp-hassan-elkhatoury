@@ -40,3 +40,5 @@ def visites():
 @app.get("/api/cpu")
 def cpu():
     return str(sum(i * i for i in range(2_000_000)))
+
+# TP8 - CI/CD with GitHub Actions and GitOps
